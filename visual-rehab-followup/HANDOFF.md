@@ -99,30 +99,25 @@ _offline\python\python.exe -X utf8 backend\scripts\rag_eval.py   :: 跑脚本用
 
 ## 3. 先处理 GitHub 上传（重要，git 目录是嵌套的）
 
-> **进度（2026-12-24 14:50 更新）**：**本地提交已完成** `f12bbb1`（`feat(v1.8): Spring AI+pgvector RAG 与依从性预警闭环；补交接文档、语料源文件与离线环境说明；项目移入 visual-rehab-followup/`，360 files changed，包含 283 个旧根路径 → 子目录的 rename + 新增 HANDOFF/corpus）。
-> **只剩一步：`git push origin main`**。我这边非交互推送被 GitHub 凭据弹窗拦下（`User cancelled dialog` / 安全策略拦截），需要你在自己终端里完成认证（首次或凭据过期时会弹浏览器登录，或要求填用户名 + Personal Access Token）。
+> **进度（2026-12-24 15:13 更新）**：**已推送成功**。远端 `main` = `f43602e`（GitHub：`https://github.com/liuaidi14/visual-rehab-followup`），本地与远端一致（`## main...origin/main`）。
+> 提交记录：`f12bbb1`（v1.8 代码 + HANDOFF + corpus + 离线包说明，360 files changed，含 283 个旧根路径 → 子目录 rename）→ `f43602e`（HANDOFF 补充）→ 后续 docs 提交。
+> 当时认证踩坑记录：浏览器登录的是 `andy-liu0199`，对 `liuaidi14/visual-rehab-followup` 无权限（403 Permission denied）；先在 `liuaidi14` 账号把 `andy-liu0199` 加为 Collaborator 并接受邀请后推送成功。
 > **⚠️ 父目录现在多了无关文件** `CordysCRM/` 和 `cordys-crm-offline-installer-v1.10.1-lts-aarch64.tar.gz`，**不要再执行 `git add -A`**（会把它们一起提交进这个仓库）。以后只加项目：`git add -u && git add visual-rehab-followup`。
-> 推送成功后 `git status -sb` 应显示 `## main...origin/main`（没有 `[ahead 1]`），GitHub 页面顶层只有一个 `visual-rehab-followup/` 目录。
+> 新机 clone 后进入的是 `visual-rehab-followup/` 目录；GitHub 版本**不含** `_offline/`、`backend/target/`、`frontend/node_modules/`、`frontend/dist/`、`application.yml`（都被 `.gitignore` 忽略），这些只随 U 盘整目录拷贝。
 
-现状（旧机实测）：
-- 远程仓库：`https://github.com/liuaidi14/visual-rehab-followup.git`，分支 `main`，只有 1 个提交 `31e8f6d`（那次提交把项目文件放在**仓库根**）。
-- 但 Git 的根目录在**上一级** `D:\workspace\2026-12-24`，代码实际在子目录 `visual-rehab-followup\` 里：
-  `git status` 显示 283 个 `D`（根目录旧文件被"删"）+ 1 个未跟踪 `visual-rehab-followup/`。**直接提交会把整个项目变成子目录**，且父目录里还有 `.git`，别误传父目录。
-
-**方案 A（推荐，保留历史，一条命令）**：在 `D:\workspace\2026-12-24`（有 `.git` 的那层）打开 Git Bash：
-
-```bash
-cd /d/workspace/2026-12-24
-git add -A
-git status --short | head            # 确认只看到 重命名/新增/删除，没有 target/ node_modules/ dist/ application.yml
-git commit -m "feat(v1.8): Spring AI RAG + 依从性预警闭环；交接文档与语料源文件；项目移入 visual-rehab-followup/"
-git push origin main
-```
-
-- 我已用 `git add -A -n` 预演过：628 条变更（283 旧路径删除 + 345 新文件），`.gitignore` 生效，`backend/target/`、`frontend/node_modules/`、`frontend/dist/`、`application.yml` **均未进入**。
-- 结果：仓库顶层只有 `visual-rehab-followup/` 一个目录；新机 clone 后 `cd visual-rehab-followup` 再执行后面所有命令。
-
-**方案 B（想让仓库根就是项目根）**：删掉上一层 `.git` 后在 `visual-rehab-followup/` 里 `git init` 重新关联远程并强推（会覆盖旧提交历史）。仅在很介意多一层目录时采用，**需你明确同意再强推**。
+**仓库结构现状（已生效）**
+- 远程 `https://github.com/liuaidi14/visual-rehab-followup.git` 的 `main` 历史：`31e8f6d`（最初把项目放在仓库根）→ `f12bbb1`（v1.8 全部代码/语料/文档，项目整体移入子目录 `visual-rehab-followup/`）→ `f43602e`（HANDOFF 补充）→ 最新 docs 提交。
+- Git 的根目录在**上一级** `D:\workspace\2026-12-24`（有 `.git` 的那层），代码在 `visual-rehab-followup\` 子目录里；仓库顶层现在只有一个 `visual-rehab-followup/` 目录，新机 clone 后 `cd visual-rehab-followup` 再执行第 4 节命令。
+- 以后在本机继续改代码后提交（**不要用 `git add -A`**，父目录有无关的 `CordysCRM/` 和 tar.gz）：
+  ```bash
+  cd /d/workspace/2026-12-24
+  git add -u
+  git add visual-rehab-followup
+  git -c user.name="Olick" -c user.email="liuaidi14@users.noreply.github.com" commit -m "描述你的改动"
+  git push origin main
+  ```
+  （本机 git 没配 user.name/email，所以提交时显式带上 `-c`；配一次 `git config user.name/user.email` 后可省略。推送若弹浏览器登录，要用有权限的 `andy-liu0199`——已被加为 Collaborator。）
+- 当初考虑过的「方案 A：父目录 `git add -A` 整体提交」「方案 B：删 `.git` 重新 init 强推」均**未采用**（方案 A 会把 CordysCRM 等无关文件带进来，方案 B 会重写历史），保留这一段仅作决策回溯。
 
 **上传前务必确认**：
 ```bash
