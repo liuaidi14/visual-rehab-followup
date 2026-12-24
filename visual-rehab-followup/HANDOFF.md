@@ -71,7 +71,7 @@ Windows 可用 winget 快速装：`winget install EclipseAdoptium.Temurin.17.JDK
 |---|---|---|
 | `_offline/jdk-17.0.21.1+2/` | Temurin JDK 17.0.21（Windows x64） | ~305 MB |
 | `_offline/apache-maven-3.9.16/` | Maven 3.9.16 | ~11 MB |
-| `_offline/maven-repo/` | 旧机 `~/.m2/repository` 全量副本（Boot 3.4.5 + Spring AI 1.0.0 + 构建插件；**已实测可离线 `-o` 打包**） | ~117 MB |
+| `_offline/maven-repo/` | 旧机 `~/.m2/repository` 全量副本（Boot 3.4.5 + Spring AI 1.0.0 + 构建插件；已清 `_remote.repositories`；**2026-12-24 实测 `-o package` 退出码 0**） | ~117 MB |
 | `_offline/node/` | Node.js（Windows x64，带 npm） | ~108 MB |
 | `_offline/python/` | Python 3.12（Windows x64，跑脚本用） | ~320 MB |
 | `_offline/env.cmd` | 把上述工具加入**当前 cmd 窗口** PATH（`call _offline\env.cmd`） | — |
@@ -98,6 +98,11 @@ _offline\python\python.exe -X utf8 backend\scripts\rag_eval.py   :: 跑脚本用
 ---
 
 ## 3. 先处理 GitHub 上传（重要，git 目录是嵌套的）
+
+> **进度（2026-12-24 14:50 更新）**：**本地提交已完成** `f12bbb1`（`feat(v1.8): Spring AI+pgvector RAG 与依从性预警闭环；补交接文档、语料源文件与离线环境说明；项目移入 visual-rehab-followup/`，360 files changed，包含 283 个旧根路径 → 子目录的 rename + 新增 HANDOFF/corpus）。
+> **只剩一步：`git push origin main`**。我这边非交互推送被 GitHub 凭据弹窗拦下（`User cancelled dialog` / 安全策略拦截），需要你在自己终端里完成认证（首次或凭据过期时会弹浏览器登录，或要求填用户名 + Personal Access Token）。
+> **⚠️ 父目录现在多了无关文件** `CordysCRM/` 和 `cordys-crm-offline-installer-v1.10.1-lts-aarch64.tar.gz`，**不要再执行 `git add -A`**（会把它们一起提交进这个仓库）。以后只加项目：`git add -u && git add visual-rehab-followup`。
+> 推送成功后 `git status -sb` 应显示 `## main...origin/main`（没有 `[ahead 1]`），GitHub 页面顶层只有一个 `visual-rehab-followup/` 目录。
 
 现状（旧机实测）：
 - 远程仓库：`https://github.com/liuaidi14/visual-rehab-followup.git`，分支 `main`，只有 1 个提交 `31e8f6d`（那次提交把项目文件放在**仓库根**）。
