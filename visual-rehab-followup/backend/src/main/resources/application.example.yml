@@ -1,0 +1,116 @@
+# 复制本文件为 application.yml 并填入自己的本地配置（application.yml 已被 .gitignore 忽略，不会入库）
+server:
+  port: 8080
+
+spring:
+  application:
+    name: backend
+  datasource:
+    url: jdbc:mysql://localhost:3306/rehab_followup_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: your_mysql_password
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cache:
+    redis:
+      time-to-live: 300000
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 50MB
+
+# 文件存储：local 本地开箱即用；切 oss 需配置下方凭证
+file:
+  storage:
+    type: local
+    local-path: ./uploads
+    access-prefix: /files
+    max-size: 20971520
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: backend.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 阿里云 OSS（file.storage.type=oss 时生效）
+aliyun:
+  oss:
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    bucketName: your-bucket
+    region: cn-beijing
+    access-key-id: ${OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+    domain:
+
+springdoc:
+  api-docs:
+    enabled: true
+knife4j:
+  enable: true
+  setting:
+    language: zh-CN
+
+# JWT（生产环境务必替换 secret）
+jwt:
+  secret: change-this-to-a-long-random-secret-in-production
+  expiration: 604800000
+  header: Authorization
+  prefix: "Bearer "
+
+# AI 助手（阿里百炼 / DashScope，OpenAI 兼容模式）+ RAG（Spring AI + pgvector）
+# 未配置 api-key 时自动降级为本地知识库问答，功能仍可用
+ai:
+  enabled: true
+  api-key: ${DASHSCOPE_API_KEY:}
+  base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+  model: ${DASHSCOPE_MODEL:qwen-plus}
+  temperature: 0.7
+  max-tokens: 900
+  timeout-seconds: 60
+  history-turns: 10
+  faq-top: 3
+  # 生成引擎：spring-ai（Spring AI ChatModel，默认）/ bailian（旧自建 HTTP 客户端兜底）
+  engine: ${AI_CHAT_ENGINE:spring-ai}
+  rag:
+    enabled: true
+    embedding-model: text-embedding-v3
+    embedding-dimensions: 1024
+    embed-batch-size: 10
+    recall-k: 10
+    top-k: 4
+    min-score: 0.45
+    recall-floor: 0.20
+    temperature: 0.3
+    max-snippet-chars: 400
+    rewrite:
+      enabled: true
+      trigger-score: 0.55
+      max-queries: 2
+    rerank:
+      enabled: true
+      model: gte-rerank-v2
+      url: https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank
+      top-n: 4
+      candidate-k: 12
+
+# pgvector 向量库（Docker: 仓库根目录 docker compose up -d）
+# 本机没起 PG 时保持 enabled=false，RAG 自动降级为关键词 FAQ 链路
+kb:
+  vector:
+    enabled: ${KB_VECTOR_ENABLED:false}
+    jdbc-url: ${KB_PG_URL:jdbc:postgresql://127.0.0.1:5432/rehab_kb}
+    username: ${KB_PG_USER:kb}
+    password: ${KB_PG_PASSWORD:kb_local_pwd}
+    table-name: kb_vector_store
+    dimensions: 1024
+    initialize-schema: true
+
+# 工作台实时推送
+ws:
+  allowed-origins: ${WS_ALLOWED_ORIGINS:*}
+  relay:
+    enabled: ${WS_RELAY_ENABLED:false}

@@ -1,0 +1,37 @@
+# ============ 与本次项目无关的同级目录/文件（不纳入本仓库）============
+.idea/
+/.ptok.tmp
+/.stok.tmp
+/aliyun-oss-spring-boot-autoconfigure/
+/aliyun-oss-spring-boot-starter/
+/devforum/
+/init.sql
+/mysql_data/
+/nginx/
+/redis_data/
+/springboot-aop-quickstart/
+/tlias-web-management/
+/web-ai.iml
+
+# ============ 依赖与构建产物 ============
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.shots/
+
+# ============ 运行期数据与临时文件 ============
+backend/uploads/
+*.log
+*.tmp
+.DS_Store
+
+# ============ 本地敏感配置（数据库口令、OSS 与模型密钥、JWT 密钥）============
+# 复制 backend/src/main/resources/application.example.yml 为 application.yml 后填写
+backend/src/main/resources/application.yml
+
+# ============ 本地协作/工具数据 ============
+.workbuddy/
+**/.workbuddy/
+
+# ============ 离线环境包（U 盘拷贝用，不进 GitHub）============
+_offline/

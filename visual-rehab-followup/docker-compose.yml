@@ -1,0 +1,24 @@
+# 本地开发用：PostgreSQL 16 + pgvector（RAG 向量库，独立于 MySQL 业务库）
+# 启动：docker compose up -d
+# 停止：docker compose down（数据在命名卷 kb_pgdata 中，不会丢）
+services:
+  kb-pg:
+    image: pgvector/pgvector:pg16
+    container_name: rehab-kb-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rehab_kb
+      POSTGRES_USER: kb
+      POSTGRES_PASSWORD: ${KB_PG_PASSWORD:-kb_local_pwd}
+    ports:
+      - "${KB_PG_PORT:-5432}:5432"
+    volumes:
+      - kb_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kb -d rehab_kb"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  kb_pgdata:
